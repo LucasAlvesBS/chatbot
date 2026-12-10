@@ -19,7 +19,7 @@ import {
   SelectHourViaWhatsAppService,
   SelectMonthViaWhatsAppService,
   SendWelcomeMenuViaWhatsAppService,
-} from './flows/whatsApp';
+} from './flows/whatsApp/contexts';
 import {
   GetAvailableDaysHelper,
   GetAvailableHoursHelper,

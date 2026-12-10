@@ -74,18 +74,19 @@ export class GetAvailableHoursHelper {
     ];
 
     const freeBlocks = getFreeBlocksInDay(workIntervals, blockedIntervals);
-
     const slotMinutes = env().business.eventDuration;
-
     const availableHours: string[] = [];
+    const now = DateTime.now();
 
     for (const block of freeBlocks) {
       let cursor = block.start;
 
       while (cursor.plus({ minutes: slotMinutes }) <= block.end) {
-        availableHours.push(
-          cursor.toFormat(DATE_PARAMETER.HOUR_MINUTE_FORMART),
-        );
+        if (!date.hasSame(now, 'day') || cursor > now) {
+          availableHours.push(
+            cursor.toFormat(DATE_PARAMETER.HOUR_MINUTE_FORMART),
+          );
+        }
 
         cursor = cursor.plus({
           minutes: slotMinutes,

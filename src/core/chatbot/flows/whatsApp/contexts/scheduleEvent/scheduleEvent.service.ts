@@ -9,6 +9,7 @@ import {
 } from '@shared/constants';
 import { Languages } from '@shared/enums';
 import { Queue } from 'bull';
+import { randomUUID } from 'crypto';
 import { calendar_v3 } from 'googleapis';
 import { DateTime } from 'luxon';
 
@@ -42,8 +43,8 @@ export class ScheduleEventViaWhatsAppService {
     const endDate = startDate.plus({ minutes: env().business.eventDuration });
 
     const eventData: calendar_v3.Schema$Event = {
-      summary: CONSULTATION_SUMMARY(phoneNumber),
-      description: CONSULTATION_DESCRIPTION,
+      summary: CONSULTATION_SUMMARY(userName),
+      description: CONSULTATION_DESCRIPTION(phoneNumber),
       start: {
         dateTime: startDate.toISO(),
         timeZone: TIMEZONES.BRAZIL,
@@ -51,6 +52,14 @@ export class ScheduleEventViaWhatsAppService {
       end: {
         dateTime: endDate.toISO(),
         timeZone: TIMEZONES.BRAZIL,
+      },
+      conferenceData: {
+        createRequest: {
+          requestId: randomUUID(),
+          conferenceSolutionKey: {
+            type: 'hangoutsMeet',
+          },
+        },
       },
       reminders: {
         useDefault: false,

@@ -19,7 +19,7 @@ import {
 import { SetStateInSessionService } from '@shared/redis/session';
 import { AppLogger } from '@shared/utils';
 
-import { GetAvailableDaysHelper } from '../helpers';
+import { GetAvailableDaysHelper } from '../../helpers';
 
 @Injectable()
 export class SelectMonthViaWhatsAppService {

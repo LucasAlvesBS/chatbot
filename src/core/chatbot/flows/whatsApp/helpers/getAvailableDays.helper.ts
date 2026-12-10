@@ -21,11 +21,15 @@ export class GetAvailableDaysHelper {
     });
 
     const availableDays: IWeekday[] = [];
-
+    const today = DateTime.now().startOf('day');
     const daysInMonth = date.daysInMonth as PossibleDaysInMonth;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dayDate = date.set({ day });
+
+      if (dayDate < today) {
+        continue;
+      }
 
       const availableHours = await this.getAvailableHoursHelper.execute(
         doctorId,

@@ -20,7 +20,7 @@ import {
 import { SetStateInSessionService } from '@shared/redis/session';
 import { AppLogger, formatPadStart } from '@shared/utils';
 
-import { GetAvailableHoursHelper } from '../helpers';
+import { GetAvailableHoursHelper } from '../../helpers';
 
 @Injectable()
 export class SelectHourViaWhatsAppService {

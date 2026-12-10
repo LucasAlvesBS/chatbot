@@ -9,7 +9,7 @@ import {
   SelectHourViaWhatsAppService,
   SelectMonthViaWhatsAppService,
   SendWelcomeMenuViaWhatsAppService,
-} from '@core/chatbot/flows/whatsApp';
+} from '@core/chatbot/flows/whatsApp/contexts';
 import { Injectable } from '@nestjs/common';
 import { STATES, WHATSAPP_BUTTONS } from '@shared/constants';
 import { Languages } from '@shared/enums';
