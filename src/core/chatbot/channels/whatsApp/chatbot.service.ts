@@ -10,6 +10,8 @@ import {
   SelectMonthViaWhatsAppService,
   SendWelcomeMenuViaWhatsAppService,
 } from '@core/chatbot/flows/whatsApp/contexts';
+import { GetAddressViaWhatsAppService } from '@core/chatbot/flows/whatsApp/contexts/getAddress';
+import { GetDateOfBirthViaWhatsAppService } from '@core/chatbot/flows/whatsApp/contexts/getDateOfBirth';
 import { Injectable } from '@nestjs/common';
 import { STATES, WHATSAPP_BUTTONS } from '@shared/constants';
 import { Languages } from '@shared/enums';
@@ -20,6 +22,8 @@ import { GetStateInSessionService } from '@shared/redis/session';
 export class WhatsAppChatbotService {
   constructor(
     private readonly sendWelcomeMenuViaWhatsAppService: SendWelcomeMenuViaWhatsAppService,
+    private readonly getAddressViaWhatsAppService: GetAddressViaWhatsAppService,
+    private readonly getDateOfBirthViaWhatsAppService: GetDateOfBirthViaWhatsAppService,
     private readonly getDocumentNumberViaWhatsAppService: GetDocumentNumberViaWhatsAppService,
     private readonly getUserNameViaWhatsAppService: GetUserNameViaWhatsAppService,
     private readonly selectDayViaWhatsAppService: SelectDayViaWhatsAppService,
@@ -44,7 +48,14 @@ export class WhatsAppChatbotService {
       return this.sendWelcomeMenuViaWhatsAppService.execute(senderPhoneNumber);
     }
 
-    const { state, userName, documentNumber, eventReferenceId } = session;
+    const {
+      state,
+      userName,
+      dateOfBirth,
+      address,
+      documentNumber,
+      eventReferenceId,
+    } = session;
 
     switch (state) {
       case STATES.MENU_SENT:
@@ -57,23 +68,35 @@ export class WhatsAppChatbotService {
         );
 
       case STATES.REQUESTED_USER_NAME:
+        return this.getDateOfBirthViaWhatsAppService.execute(
+          senderPhoneNumber,
+          message as string,
+        );
+
+      case STATES.REQUESTED_DATE_OF_BIRTH:
+        return this.getAddressViaWhatsAppService.execute(
+          senderPhoneNumber,
+          message as string,
+        );
+
+      case STATES.REQUESTED_ADDRESS:
         return this.selectMonthViaWhatsAppService.execute(
           senderPhoneNumber,
-          (message ?? userName) as string,
+          (message ?? address) as string,
         );
 
       case STATES.SELECTED_MONTH:
         return this.selectDayViaWhatsAppService.execute(
           senderPhoneNumber,
           replyId as string,
-          userName as string,
+          address as string,
         );
 
       case STATES.SELECTED_DAY:
         return this.selectHourViaWhatsAppService.execute(
           senderPhoneNumber,
           replyId as string,
-          userName as string,
+          address as string,
         );
 
       case STATES.SELECTED_HOUR:
@@ -81,6 +104,8 @@ export class WhatsAppChatbotService {
           senderPhoneNumber,
           documentNumber as string,
           userName as string,
+          dateOfBirth as string,
+          address as string,
           replyId as string,
           lang,
         );

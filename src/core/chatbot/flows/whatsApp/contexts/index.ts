@@ -1,5 +1,7 @@
 export * from './cancelEvent';
 export * from './confirmCancellation';
+export * from './getAddress';
+export * from './getDateOfBirth';
 export * from './getDocumentNumber';
 export * from './getUserName';
 export * from './provideHumanSupport';

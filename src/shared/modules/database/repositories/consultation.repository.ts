@@ -15,7 +15,7 @@ import {
 } from 'typeorm';
 
 import { Consultation } from '../entities';
-import { IConsultationRepository } from '../interfaces/consultation.interface';
+import { IConsultationRepository } from '../interfaces';
 
 @Injectable()
 export class ConsultationRepository implements IConsultationRepository {

@@ -38,7 +38,7 @@ export class SelectDayViaWhatsAppService {
   async execute(
     phoneNumber: string,
     replyId: string,
-    userName: string,
+    address: string,
   ): Promise<void> {
     if (replyId.startsWith(REPLY_IDS.MONTH)) {
       const [, month, year] = replyId.split('_');
@@ -61,8 +61,8 @@ export class SelectDayViaWhatsAppService {
 
     if (replyId === dayMonth.id) {
       await this.setStateInSession.execute(phoneNumber, {
-        state: STATES.REQUESTED_USER_NAME,
-        userName,
+        state: STATES.REQUESTED_ADDRESS,
+        address,
       });
 
       return this.whatsAppChatbotService.execute({

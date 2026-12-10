@@ -5,6 +5,7 @@ import {
   DoctorScheduleRepository,
   HolidayRepository,
   PatientRepository,
+  UserRepository,
 } from '../repositories';
 
 export interface IDatabaseProviders {
@@ -15,6 +16,7 @@ export interface IDatabaseProviders {
     doctorScheduleRepository: DoctorScheduleRepository;
     holidayRepository: HolidayRepository;
     patientRepository: PatientRepository;
+    userRepository: UserRepository;
   };
 }
 
@@ -24,3 +26,4 @@ export * from './doctor.interface';
 export * from './doctorSchedule.interface';
 export * from './holiday.interface';
 export * from './patient.interface';
+export * from './user.interface';

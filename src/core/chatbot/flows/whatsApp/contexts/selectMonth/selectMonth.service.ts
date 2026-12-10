@@ -17,7 +17,7 @@ import {
   SendTextMessageService,
 } from '@shared/providers/whatsApp';
 import { SetStateInSessionService } from '@shared/redis/session';
-import { AppLogger } from '@shared/utils';
+import { AppLogger, normalizeAddress } from '@shared/utils';
 
 import { GetAvailableDaysHelper } from '../../helpers';
 
@@ -32,7 +32,16 @@ export class SelectMonthViaWhatsAppService {
     private readonly getAvailableDaysHelper: GetAvailableDaysHelper,
   ) {}
 
-  async execute(phoneNumber: string, userName: string): Promise<void> {
+  async execute(phoneNumber: string, address: string): Promise<void> {
+    const normalizedAddress = normalizeAddress(address);
+
+    if (!normalizedAddress) {
+      return this.sendTextMessageService.execute({
+        to: phoneNumber,
+        message: WHATSAPP_MESSAGES.invalid.address,
+      });
+    }
+
     const allMonths = WHATSAPP_LISTS.month;
 
     const doctor =
@@ -72,7 +81,7 @@ export class SelectMonthViaWhatsAppService {
 
     return this.setStateInSession.execute(phoneNumber, {
       state: STATES.SELECTED_MONTH,
-      userName: userName.trim(),
+      address: normalizedAddress,
     });
   }
 

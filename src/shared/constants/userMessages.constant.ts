@@ -71,10 +71,18 @@ export const WHATSAPP_MESSAGES = {
     documentNumber:
       'Agora informe o CPF 🪪\n\nDigite somente os números (sem pontos ou traços).\n\nExemplo: 00000000000',
     userName: 'Qual é o nome completo do paciente?',
+    dateOfBirth:
+      'Qual é a data de nascimento do paciente? 🎂\n\nUtilize o formato DD/MM/AAAA.\n\nExemplo: 15/08/1990',
+    address:
+      'Por último, precisamos do endereço completo do paciente 🏠\n\nInclua rua, número, bairro, cidade e CEP.\n\nExemplo: Rua das Flores, 123, Centro, Caldas Novas - GO, CEP 75690-000.',
   },
   invalid: {
     documentNumber:
       '❌ CPF inválido!\n\n👉 Envie apenas os *11 números do CPF*, sem pontos ou traços.\n\nExemplo: 00000000000',
+    dateOfBirth:
+      'Não consegui identificar uma data válida. 😕\n\nInforme novamente no formato DD/MM/AAAA.\n\nExemplo: 15/08/1990.',
+    address:
+      'Não consegui identificar um endereço válido. 📍\n\nPor favor, informe novamente seu endereço (até 300 caracteres).',
   },
   errors: {
     default: 'Ops! Aconteceu algum problema 😕',

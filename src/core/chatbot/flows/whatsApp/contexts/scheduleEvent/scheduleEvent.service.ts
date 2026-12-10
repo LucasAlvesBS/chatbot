@@ -8,6 +8,7 @@ import {
   TIMEZONES,
 } from '@shared/constants';
 import { Languages } from '@shared/enums';
+import { RegisterEventConsumerRequest } from '@shared/providers/queues/consumers/types';
 import { Queue } from 'bull';
 import { randomUUID } from 'crypto';
 import { calendar_v3 } from 'googleapis';
@@ -24,6 +25,8 @@ export class ScheduleEventViaWhatsAppService {
     phoneNumber: string,
     documentNumber: string,
     userName: string,
+    dateOfBirth: string,
+    address: string,
     replyId: string,
     lang: Languages,
   ): Promise<void> {
@@ -44,7 +47,7 @@ export class ScheduleEventViaWhatsAppService {
 
     const eventData: calendar_v3.Schema$Event = {
       summary: CONSULTATION_SUMMARY(userName),
-      description: CONSULTATION_DESCRIPTION(phoneNumber),
+      description: CONSULTATION_DESCRIPTION(phoneNumber, dateOfBirth, address),
       start: {
         dateTime: startDate.toISO(),
         timeZone: TIMEZONES.BRAZIL,
@@ -75,10 +78,16 @@ export class ScheduleEventViaWhatsAppService {
       minute,
     };
 
-    const data = {
+    const chatUser = {
       phoneNumber,
       documentNumber,
-      userName,
+      name: userName,
+      dateOfBirth,
+      address,
+    };
+
+    const data: RegisterEventConsumerRequest = {
+      chatUser,
       i18nArgs,
       lang,
       eventData,

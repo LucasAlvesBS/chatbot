@@ -11,6 +11,7 @@ import {
   DoctorScheduleRepository,
   HolidayRepository,
   PatientRepository,
+  UserRepository,
 } from './repositories';
 
 export const dataSource = new DataSource(dataSourceOptions);
@@ -34,6 +35,7 @@ const databaseProviders: Provider[] = [
             doctorScheduleRepository: new DoctorScheduleRepository(dataSource),
             holidayRepository: new HolidayRepository(dataSource),
             patientRepository: new PatientRepository(dataSource),
+            userRepository: new UserRepository(dataSource),
           },
         };
       } catch (error) {

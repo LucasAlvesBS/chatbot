@@ -9,4 +9,9 @@ export interface IPatientRepository {
     dto: DeepPartial<Patient>,
     entityManager?: EntityManager,
   ): Promise<Patient>;
+  addToUser(
+    patientId: string,
+    userId: string,
+    entityManager?: EntityManager,
+  ): Promise<void>;
 }

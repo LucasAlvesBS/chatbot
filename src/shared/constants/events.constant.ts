@@ -2,10 +2,14 @@ export const CONSULTATION_SUMMARY = (userName: string) => {
   return `Consulta - ${userName}`;
 };
 
-export const CONSULTATION_DESCRIPTION = (phoneNumber: string) => {
+export const CONSULTATION_DESCRIPTION = (
+  phoneNumber: string,
+  dateOfBirth: string,
+  address: string,
+) => {
   return [
     `Contato: ${phoneNumber}`,
-    `Data de nascimento: ''`,
-    `Endereço: ''`,
+    `Data de nascimento: ${dateOfBirth}`,
+    `Endereço: ${address}`,
   ].join('\n\n');
 };

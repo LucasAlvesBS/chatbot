@@ -21,20 +21,20 @@ export class Patient extends BaseEntity {
   @Index()
   documentNumber: string;
 
+  @Column({ name: 'date_of_birth', type: 'varchar', nullable: false })
+  dateOfBirth: string;
+
+  @Column({ type: 'text', nullable: false })
+  address: string;
+
   @OneToMany(() => Consultation, (consultation) => consultation.patient)
   consultations?: Relation<Consultation>[];
 
   @ManyToMany(() => User, (user) => user.patients)
   @JoinTable({
     name: 'users_patients',
-    joinColumn: {
-      name: 'user_id',
-      referencedColumnName: 'id',
-    },
-    inverseJoinColumn: {
-      name: 'patient_id',
-      referencedColumnName: 'id',
-    },
+    joinColumn: { name: 'patient_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'user_id', referencedColumnName: 'id' },
   })
   users?: Relation<User>[];
 }

@@ -33,6 +33,16 @@ export class CreatePatientsTable1765420355917 implements MigrationInterface {
             isUnique: true,
           }),
           new TableColumn({
+            name: 'date_of_birth',
+            type: 'varchar',
+            isNullable: false,
+          }),
+          new TableColumn({
+            name: 'address',
+            type: 'text',
+            isNullable: false,
+          }),
+          new TableColumn({
             name: 'created_at',
             type: 'timestamp',
             default: 'now()',

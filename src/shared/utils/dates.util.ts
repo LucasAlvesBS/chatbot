@@ -24,3 +24,31 @@ export function formatDateWithLuxon(startDate: Date) {
 export function setToDateTime(date: Date): DateTime {
   return DateTime.fromJSDate(date);
 }
+
+export function normalizeDateOfBirth(value: string): string | null {
+  const normalized = value.trim();
+
+  const dateFormats = [
+    'dd/MM/yyyy',
+    'dd-MM-yyyy',
+    'dd.MM.yyyy',
+    'dd MM yyyy',
+    'ddMMyyyy',
+  ];
+
+  for (const format of dateFormats) {
+    const date = DateTime.fromFormat(normalized, format, {
+      locale: 'pt-BR',
+    });
+
+    if (
+      date.isValid &&
+      date.toFormat(format) === normalized &&
+      date <= DateTime.now().startOf('day')
+    ) {
+      return date.toFormat('dd/MM/yyyy');
+    }
+  }
+
+  return null;
+}

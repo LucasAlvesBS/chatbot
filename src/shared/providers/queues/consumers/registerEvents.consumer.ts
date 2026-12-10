@@ -1,11 +1,17 @@
 import env from '@config/env';
 import { OnQueueFailed, Process, Processor } from '@nestjs/bull';
-import { ConflictException, Inject, Logger } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   CODE_MESSAGE,
   DOCTOR_REGISTRATION_NUMBER,
   EVENT_ALREADY_EXISTS_FOR,
   EVENT_REGTISTERED_FOR,
+  NOT_FOUND,
   PROVIDERS,
   QUEUE_NAMES,
   REGISTERING_EVENT_FOR,
@@ -39,10 +45,9 @@ export class RegisterEventsConsumer {
 
   @Process()
   async execute(job: Job<RegisterEventConsumerRequest>) {
-    const { phoneNumber, documentNumber, userName, i18nArgs, eventData } =
-      job.data;
+    const { chatUser, i18nArgs, eventData } = job.data;
 
-    this.logger.log(REGISTERING_EVENT_FOR(phoneNumber));
+    this.logger.log(REGISTERING_EVENT_FOR(chatUser.phoneNumber));
 
     let eventId: string = '';
 
@@ -56,7 +61,7 @@ export class RegisterEventsConsumer {
 
       if (!doctor) {
         return this.sendTextMessageService.execute({
-          to: phoneNumber,
+          to: chatUser.phoneNumber,
           message: defaultMessage,
         });
       }
@@ -81,10 +86,12 @@ export class RegisterEventsConsumer {
         );
 
       if (hasEventByIdempotencyKey) {
-        this.logger.log(EVENT_ALREADY_EXISTS_FOR(phoneNumber, idempotencyKey));
+        this.logger.log(
+          EVENT_ALREADY_EXISTS_FOR(chatUser.phoneNumber, idempotencyKey),
+        );
 
         return this.sendTextMessageService.execute({
-          to: phoneNumber,
+          to: chatUser.phoneNumber,
           message: scheduledEventMessage,
         });
       }
@@ -98,19 +105,44 @@ export class RegisterEventsConsumer {
 
       let patient =
         await this.db.repositories.patientRepository.getByDocumentNumber(
-          documentNumber,
+          chatUser.documentNumber,
         );
 
       const entityManager =
         this.db.repositories.consultationRepository.getManager();
 
       await entityManager.transaction(async (manager: EntityManager) => {
+        const dbUser = await this.db.repositories.userRepository.getByPhone(
+          chatUser.phoneNumber,
+          manager,
+        );
+
+        if (!dbUser) {
+          throw new NotFoundException(
+            NOT_FOUND('User', `for phone ${chatUser.phoneNumber}`),
+          );
+        }
+
         if (!patient) {
           patient = await this.db.repositories.patientRepository.create(
             {
-              documentNumber,
-              name: userName,
+              documentNumber: chatUser.documentNumber,
+              name: chatUser.name,
+              dateOfBirth: chatUser.dateOfBirth,
+              address: chatUser.address,
             },
+            manager,
+          );
+        }
+
+        const hasPatient = dbUser.patients?.some(
+          (userPatient) => userPatient.id === patient?.id,
+        );
+
+        if (!hasPatient) {
+          await this.db.repositories.patientRepository.addToUser(
+            patient.id,
+            dbUser.id,
             manager,
           );
         }
@@ -136,14 +168,14 @@ export class RegisterEventsConsumer {
         );
       });
 
-      this.logger.log(EVENT_REGTISTERED_FOR(phoneNumber));
+      this.logger.log(EVENT_REGTISTERED_FOR(chatUser.phoneNumber));
 
       await this.sendTextMessageService.execute({
-        to: phoneNumber,
+        to: chatUser.phoneNumber,
         message: scheduledEventMessage,
       });
 
-      return this.clearStateInSessionService.execute(phoneNumber);
+      return this.clearStateInSessionService.execute(chatUser.phoneNumber);
     } catch (error) {
       if (eventId) {
         await this.deleteEventInCalendarService.execute(
@@ -154,7 +186,7 @@ export class RegisterEventsConsumer {
 
       if (error instanceof ConflictException) {
         return this.sendTextMessageService.execute({
-          to: phoneNumber,
+          to: chatUser.phoneNumber,
           message: WHATSAPP_MESSAGES.flow.scheduling.errors.conflict,
         });
       }
@@ -165,12 +197,12 @@ export class RegisterEventsConsumer {
 
   @OnQueueFailed()
   async onFailed(job: Job<RegisterEventConsumerRequest>, error: Error) {
-    const { phoneNumber } = job.data;
+    const { chatUser } = job.data;
 
     const totalAttempts = job.opts.attempts ?? 1;
 
     this.logger.error(
-      `Registration failed for ${phoneNumber}. ` +
+      `Registration failed for ${chatUser.phoneNumber}. ` +
         `Attempt ${job.attemptsMade}/${totalAttempts}. ` +
         `Error: ${error?.message}`,
     );
@@ -180,7 +212,7 @@ export class RegisterEventsConsumer {
     }
 
     return this.sendTextMessageService.execute({
-      to: phoneNumber,
+      to: chatUser.phoneNumber,
       message: WHATSAPP_MESSAGES.flow.scheduling.errors.default,
     });
   }

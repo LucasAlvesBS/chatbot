@@ -35,7 +35,7 @@ export class SelectHourViaWhatsAppService {
     private readonly setState: SetStateInSessionService,
   ) {}
 
-  async execute(phoneNumber: string, replyId: string, userName: string) {
+  async execute(phoneNumber: string, replyId: string, address: string) {
     if (replyId.startsWith(REPLY_IDS.DAY)) {
       const [, day, month, year] = replyId.split('_');
       return this.sendHoursList(phoneNumber, day, month, year);
@@ -54,7 +54,7 @@ export class SelectHourViaWhatsAppService {
     if (replyId.startsWith(REPLY_IDS.MONTH)) {
       await this.setState.execute(phoneNumber, {
         state: STATES.SELECTED_MONTH,
-        userName,
+        address,
       });
 
       return this.whatsAppChatbotService.execute({
