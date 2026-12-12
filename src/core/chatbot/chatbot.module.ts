@@ -11,6 +11,7 @@ import { WhatsAppChatbotService } from './channels/whatsApp';
 import {
   CancelEventViaWhatsAppService,
   ConfirmCancellationOfEventViaWhatsAppService,
+  ConfirmEventSchedulingViaWhatsAppService,
   GetAddressViaWhatsAppService,
   GetDateOfBirthViaWhatsAppService,
   GetDocumentNumberViaWhatsAppService,
@@ -45,6 +46,7 @@ import {
     SelectDayViaWhatsAppService,
     SelectHourViaWhatsAppService,
     SelectMonthViaWhatsAppService,
+    ConfirmEventSchedulingViaWhatsAppService,
     ScheduleEventViaWhatsAppService,
     ConfirmCancellationOfEventViaWhatsAppService,
     CancelEventViaWhatsAppService,

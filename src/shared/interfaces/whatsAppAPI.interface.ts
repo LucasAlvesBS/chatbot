@@ -13,7 +13,7 @@ export interface IWhatsAppMessage extends IWhatsAppDefaultPayload {
 export interface IWhatsAppButton {
   type: string;
   reply: {
-    id: string;
+    id: string | boolean;
     title: string;
   };
 }

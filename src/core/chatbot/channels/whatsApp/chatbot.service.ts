@@ -10,12 +10,13 @@ import {
   SelectMonthViaWhatsAppService,
   SendWelcomeMenuViaWhatsAppService,
 } from '@core/chatbot/flows/whatsApp/contexts';
+import { ConfirmEventSchedulingViaWhatsAppService } from '@core/chatbot/flows/whatsApp/contexts/confirmEventScheduling';
 import { GetAddressViaWhatsAppService } from '@core/chatbot/flows/whatsApp/contexts/getAddress';
 import { GetDateOfBirthViaWhatsAppService } from '@core/chatbot/flows/whatsApp/contexts/getDateOfBirth';
 import { Injectable } from '@nestjs/common';
 import { STATES, WHATSAPP_BUTTONS } from '@shared/constants';
 import { Languages } from '@shared/enums';
-import { IUnifiedMessage } from '@shared/interfaces';
+import { IEventDateTime, IUnifiedMessage } from '@shared/interfaces';
 import { GetStateInSessionService } from '@shared/redis/session';
 
 @Injectable()
@@ -29,6 +30,7 @@ export class WhatsAppChatbotService {
     private readonly selectDayViaWhatsAppService: SelectDayViaWhatsAppService,
     private readonly selectHourViaWhatsAppService: SelectHourViaWhatsAppService,
     private readonly selectMonthViaWhatsAppService: SelectMonthViaWhatsAppService,
+    private readonly confirmEventSchedulingViaWhatsAppService: ConfirmEventSchedulingViaWhatsAppService,
     private readonly scheduleEventViaWhatsAppService: ScheduleEventViaWhatsAppService,
     private readonly confirmCancellationOfEventViaWhatsAppService: ConfirmCancellationOfEventViaWhatsAppService,
     private readonly cancelEventViaWhatsAppService: CancelEventViaWhatsAppService,
@@ -55,6 +57,7 @@ export class WhatsAppChatbotService {
       address,
       documentNumber,
       eventReferenceId,
+      eventDateTime,
     } = session;
 
     switch (state) {
@@ -100,13 +103,20 @@ export class WhatsAppChatbotService {
         );
 
       case STATES.SELECTED_HOUR:
+        return this.confirmEventSchedulingViaWhatsAppService.execute(
+          senderPhoneNumber,
+          replyId as string,
+        );
+
+      case STATES.EVENT_SCHEDULING_CONFIRMED:
         return this.scheduleEventViaWhatsAppService.execute(
           senderPhoneNumber,
+          replyId as string,
           documentNumber as string,
           userName as string,
           dateOfBirth as string,
           address as string,
-          replyId as string,
+          eventDateTime as IEventDateTime,
           lang,
         );
 
@@ -119,6 +129,7 @@ export class WhatsAppChatbotService {
       case STATES.CONFIRMED_EVENT_CANCELLATION:
         return this.cancelEventViaWhatsAppService.execute(
           senderPhoneNumber,
+          replyId as string,
           eventReferenceId as string,
         );
     }

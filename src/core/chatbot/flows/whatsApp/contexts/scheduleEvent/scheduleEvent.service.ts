@@ -6,9 +6,14 @@ import {
   CONSULTATION_SUMMARY,
   QUEUE_NAMES,
   TIMEZONES,
+  WHATSAPP_BUTTONS,
+  WHATSAPP_MESSAGES,
 } from '@shared/constants';
 import { Languages } from '@shared/enums';
+import { IEventDateTime } from '@shared/interfaces';
 import { RegisterEventConsumerRequest } from '@shared/providers/queues/consumers/types';
+import { SendTextMessageService } from '@shared/providers/whatsApp';
+import { ClearStateInSessionService } from '@shared/redis/session';
 import { Queue } from 'bull';
 import { randomUUID } from 'crypto';
 import { calendar_v3 } from 'googleapis';
@@ -19,18 +24,35 @@ export class ScheduleEventViaWhatsAppService {
   constructor(
     @InjectQueue(QUEUE_NAMES.REGISTER_EVENT)
     private readonly registerEventQueue: Queue,
+    private readonly sendTextMessageService: SendTextMessageService,
+    private readonly clearStateInSessionService: ClearStateInSessionService,
   ) {}
 
   async execute(
     phoneNumber: string,
+    confirmed: string,
     documentNumber: string,
     userName: string,
     dateOfBirth: string,
     address: string,
-    replyId: string,
+    eventDateTime: IEventDateTime,
     lang: Languages,
   ): Promise<void> {
-    const [, hour, minute, day, month, year] = replyId.split('_');
+    const binary = WHATSAPP_BUTTONS.binary;
+    const negative = binary[1].id;
+
+    if (confirmed === negative) {
+      const message = WHATSAPP_MESSAGES.flow.scheduling.canceled;
+
+      await this.sendTextMessageService.execute({
+        to: phoneNumber,
+        message,
+      });
+
+      return this.clearStateInSessionService.execute(phoneNumber);
+    }
+
+    const { year, month, day, hour, minute } = eventDateTime;
 
     const startDate = DateTime.fromObject(
       {

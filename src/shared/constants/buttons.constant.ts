@@ -5,7 +5,7 @@ export const WHATSAPP_BUTTONS = {
     { id: 'human_service', title: 'Atendente humano 👩‍⚕️' },
   ],
   binary: [
-    { id: 'yes', title: 'Sim' },
-    { id: 'no', title: 'Não' },
+    { id: 'true', title: 'Sim' },
+    { id: 'false', title: 'Não' },
   ],
 } as const;

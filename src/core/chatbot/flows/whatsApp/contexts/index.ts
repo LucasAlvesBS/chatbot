@@ -1,5 +1,6 @@
 export * from './cancelEvent';
 export * from './confirmCancellation';
+export * from './confirmEventScheduling';
 export * from './getAddress';
 export * from './getDateOfBirth';
 export * from './getDocumentNumber';

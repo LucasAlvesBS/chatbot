@@ -27,7 +27,7 @@ export class ReceiveWhatsAppMessageService {
     await this.service.execute({
       senderPhoneNumber: from,
       message: text,
-      ...(replyId && { replyId }),
+      ...(replyId !== undefined && { replyId }),
     });
   }
 }

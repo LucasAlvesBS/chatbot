@@ -1,3 +1,5 @@
+import { IEventDateTime } from './date.interface';
+
 export interface IChatState {
   state: string;
   documentNumber?: string;
@@ -5,4 +7,5 @@ export interface IChatState {
   dateOfBirth?: string;
   address?: string;
   eventReferenceId?: string;
+  eventDateTime?: IEventDateTime;
 }

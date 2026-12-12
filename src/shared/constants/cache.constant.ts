@@ -14,6 +14,7 @@ export const STATES = {
   SELECTED_MONTH: 'selected_month',
   SELECTED_DAY: 'selected_day',
   SELECTED_HOUR: 'selected_hour',
+  EVENT_SCHEDULING_CONFIRMED: 'event_scheduling_confirmed',
   CONFIRMED_EVENT_CANCELLATION: 'confirmed_event_cancellation',
   HUMAN_SERVICE_REQUESTED: 'human_service_requested',
 };

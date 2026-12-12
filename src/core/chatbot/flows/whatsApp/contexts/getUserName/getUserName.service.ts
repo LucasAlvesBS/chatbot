@@ -2,7 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PROVIDERS, STATES, WHATSAPP_MESSAGES } from '@shared/constants';
 import { IDatabaseProviders } from '@shared/modules/database/interfaces';
 import { SendTextMessageService } from '@shared/providers/whatsApp';
-import { SetStateInSessionService } from '@shared/redis/session';
+import {
+  ClearStateInSessionService,
+  SetStateInSessionService,
+} from '@shared/redis/session';
 import {
   checkIfItIsValidCPF,
   formatDateWithLuxon,
@@ -12,10 +15,11 @@ import {
 @Injectable()
 export class GetUserNameViaWhatsAppService {
   constructor(
-    private readonly sendTextMessageService: SendTextMessageService,
-    private readonly setStateInSession: SetStateInSessionService,
     @Inject(PROVIDERS.DATABASE_PROVIDER)
     private readonly db: IDatabaseProviders,
+    private readonly sendTextMessageService: SendTextMessageService,
+    private readonly setStateInSession: SetStateInSessionService,
+    private readonly clearStateInSessionService: ClearStateInSessionService,
   ) {}
 
   async execute(phoneNumber: string, documentNumber: string): Promise<void> {
@@ -42,10 +46,12 @@ export class GetUserNameViaWhatsAppService {
 
       message = WHATSAPP_MESSAGES.alreadyHasActiveEvent(messageArgs);
 
-      return this.sendTextMessageService.execute({
+      await this.sendTextMessageService.execute({
         to: phoneNumber,
         message,
       });
+
+      return this.clearStateInSessionService.execute(phoneNumber);
     }
 
     message = WHATSAPP_MESSAGES.request.userName;

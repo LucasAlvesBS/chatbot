@@ -1,11 +1,12 @@
 import { DATE_PARAMETER, TIMEZONES } from '@shared/constants';
+import { IEventDateTime } from '@shared/interfaces';
 import { DateTime } from 'luxon';
 
 export function formatPadStart(value: string | number) {
   return String(value).padStart(2, '0');
 }
 
-export function formatDateWithLuxon(startDate: Date) {
+export function formatDateWithLuxon(startDate: Date): IEventDateTime {
   const dateTime = DateTime.fromJSDate(startDate, {
     zone: TIMEZONES.BRAZIL,
   });
